@@ -74,6 +74,15 @@ export type QueryVisData = {
     y: number
 }
 
+export type FillData = {
+	token: string
+	x0: number
+	y0: number
+	x1: number
+	y1: number
+	color: string
+}
+
 /**
  * 新增：管理员用于查询特定 IP 连接信息的请求 Body 结构
  */

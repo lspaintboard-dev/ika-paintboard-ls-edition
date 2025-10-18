@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { parse as parseYaml } from 'yaml'
 import pino from 'pino'
 import { PaintBoardManager } from './paintboard'
-import { type TokenRequest, PaintResultCode, type WebSocketData, type BanUidData, type QueryVisData, type QueryIpData } from './types'
+import { type TokenRequest, PaintResultCode, type WebSocketData, type BanUidData, type QueryVisData, type FillData, type Color, type QueryIpData } from './types'
 import Bun from 'bun'
 import workerpool from 'workerpool'
 
@@ -424,6 +424,37 @@ const server = Bun.serve<WebSocketData>({
                 })
             }
         }
+
+		if (url.pathname === '/api/root/fill' && req.method === 'POST') {
+			try {
+				const body = (await req.json()) as FillData
+				if (body.token !== config.rootToken) {
+					return new Response('Forbidden', {
+						status: 403,
+						headers: {
+							'Access-Control-Allow-Origin': '*'
+						}
+					})
+				}
+				const color = { r: parseInt(body.color.slice(0, 2), 16), g: parseInt(body.color.slice(2, 4), 16), b: parseInt(body.color.slice(4, 6), 16) } as Color
+				await paintboard.fillpxs(body.x0, body.y0, body.x1, body.y1, color)
+				return new Response(JSON.stringify({
+					statusCode: 200,
+				}), {
+					status: 200,
+					headers: {
+						'Access-Control-Allow-Origin': '*'
+					}
+				})
+			} catch (err) { // req.json might be invalid
+				return new Response('Bad Request', {
+					status: 400,
+					headers: {
+						'Access-Control-Allow-Origin': '*'
+					}
+				})
+			}
+		}
 
         return new Response('Not Found', {
             status: 404,
